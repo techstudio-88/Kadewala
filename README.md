@@ -29,6 +29,12 @@ The migration is in `supabase/migrations/20261231000100_kadewala.sql`. It was ap
 - In the applicable Vercel environments set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the Supabase project's API settings, then redeploy. For shared preview environments, prefer a separate Supabase database or leave the variables absent for demo-only behavior. Production builds on Vercel require both variables. On the live site verify sign-in, the allowlist, one sample credit/payment flow, and the exported CSV before entering real balances.
 - The connected Vercel account rejected permission to link this repo and then returned an invalid-connection error. Reconnect Vercel and authorize repository access before continuing; no Vercel deployment URL has been verified.
 
+### Optional: single-owner, password-only screen
+
+Set `VITE_OWNER_PASSWORD_LOGIN=true` and server-only `OWNER_LOGIN_EMAIL` to the email of the existing allowlisted Supabase user in the applicable Vercel environment. Redeploy. Only the password is entered at sign-in; the same-origin Vercel function forwards it to Supabase Auth using the configured owner account. The fixed email must **not** use a `VITE_` prefix. Never configure a default/common password or a password already shared in chat. For password-only testing use a Vercel deployment or `vercel dev`; ordinary `npm run dev` does not run Vercel functions.
+
+The signed-in client can open **Change password** in the sidebar, enter the current password and set a new one. Enable the current-password requirement in the Supabase Authentication email settings and configure an appropriate password length and rate limits there. Keep the owner's email and an administrator-assisted recovery process available even though the owner does not type the email at sign-in. Verify in staging that the old password no longer works after replacement.
+
 ## 4. WhatsApp activation (off until configured)
 
 The `whatsapp-reminders` Edge Function is deployed on the connected Supabase project, but **no automated messages are active**. The frontend can store schedules before the sending service is configured. The function is intentionally called without Supabase gateway JWT verification, and rejects calls unless they pass an independent server-side bearer secret. Do not enable public access by removing that check. For another Supabase project deploy `supabase functions deploy whatsapp-reminders --no-verify-jwt` using the checked-in source.
