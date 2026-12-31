@@ -1,0 +1,4 @@
+project_id = "kadewala"
+
+[functions.whatsapp-reminders]
+verify_jwt = false
